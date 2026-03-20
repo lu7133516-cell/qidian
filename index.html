@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奇点少年社 — AI时代的少年造物家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* === THEME VARIABLES === */
+:root {
+  --bg: #0A0F1E;
+  --bg2: #0D1529;
+  --card: rgba(13,22,48,0.85);
+  --txt: #E8F4F8;
+  --txt2: #7A9BB5;
+  --cyan: #1AF9E8;
+  --purple: #C77DFF;
+  --orange: #FF7A35;
+  --blue: #3DBDFF;
+  --gcyan: rgba(26,249,232,0.25);
+  --gpurple: rgba(199,125,255,0.25);
+  --gorange: rgba(255,122,53,0.25);
+  --gblue: rgba(61,189,255,0.25);
+  --font: 'Noto Sans SC', sans-serif;
+  --mono: 'Space Mono', monospace;
+  --orbit: 'Orbitron', 'Space Mono', monospace;
+  --ease: cubic-bezier(0.16,1,0.3,1);
+  --title: clamp(2rem,5.5vw,4.8rem);
+  --h2: clamp(1.2rem,2.8vw,2rem);
+  --h3: clamp(0.9rem,1.8vw,1.35rem);
+  --body: clamp(0.72rem,1.25vw,0.98rem);
+  --sm: clamp(0.62rem,0.95vw,0.8rem);
+  --pad: clamp(1.5rem,4.5vw,4.5rem);
+  --gap: clamp(0.6rem,1.5vw,1.5rem);
+  --egap: clamp(0.3rem,0.7vw,0.65rem);
+  --r: 8px;
+}
+
+/* === RESET === */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none;}
+
+/* === VIEWPORT BASE (mandatory) === */
+html,body{height:100%;overflow-x:hidden;}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;}
+.slide{
+  width:100vw;height:100vh;height:100dvh;
+  overflow:hidden;scroll-snap-align:start;
+  display:flex;flex-direction:column;
+  position:relative;background:var(--bg);
+}
+.sc{
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;max-height:100%;
+  overflow:hidden;padding:var(--pad);
+  position:relative;z-index:2;
+}
+
+/* viewport breakpoints */
+@media(max-height:700px){
+  :root{--pad:clamp(0.8rem,3vw,2rem);--gap:clamp(0.4rem,1.2vw,1rem);--h2:clamp(1rem,2.5vw,1.6rem);}
+}
+@media(max-height:600px){
+  :root{--pad:clamp(0.5rem,2vw,1.2rem);--gap:clamp(0.3rem,0.8vw,0.7rem);--body:clamp(0.65rem,1.1vw,0.85rem);}
+  .nav-dots,.kbd-hint{display:none;}
+}
+@media(max-height:500px){
+  :root{--pad:clamp(0.4rem,1.5vw,0.9rem);--h2:clamp(0.85rem,2vw,1.2rem);--body:clamp(0.6rem,1vw,0.75rem);}
+}
+@media(max-width:600px){
+  :root{--title:clamp(1.5rem,8vw,3rem);}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.2s!important;}
+  html{scroll-behavior:auto;}
+}
+
+/* === GRID BG === */
+.gbg::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background-image:
+    linear-gradient(rgba(26,249,232,0.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(26,249,232,0.035) 1px,transparent 1px);
+  background-size:64px 64px;pointer-events:none;
+}
+
+/* === PARTICLES === */
+#pcv{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.55;}
+
+/* === PROGRESS === */
+#pbar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  z-index:1000;box-shadow:0 0 12px var(--gcyan);
+  transition:width 0.35s ease;
+}
+
+/* === NAV DOTS === */
+.nav-dots{
+  position:fixed;right:clamp(0.7rem,1.8vw,1.4rem);top:50%;
+  transform:translateY(-50%);display:flex;flex-direction:column;
+  gap:7px;z-index:100;
+}
+.ndot{
+  width:7px;height:7px;border-radius:50%;
+  border:1.5px solid rgba(26,249,232,0.35);
+  background:transparent;cursor:pointer;
+  transition:all 0.3s ease;
+}
+.ndot.on{
+  background:var(--cyan);border-color:var(--cyan);
+  box-shadow:0 0 8px var(--gcyan);
+}
+
+/* === REVEAL ANIMATIONS === */
+.rv{opacity:0;transform:translateY(22px);transition:opacity 0.65s var(--ease),transform 0.65s var(--ease);}
+.rvl{opacity:0;transform:translateX(-28px);transition:opacity 0.65s var(--ease),transform 0.65s var(--ease);}
+.rvr{opacity:0;transform:translateX(28px);transition:opacity 0.65s var(--ease),transform 0.65s var(--ease);}
+.rvs{opacity:0;transform:scale(0.87);transition:opacity 0.65s var(--ease),transform 0.65s var(--ease);}
+.slide.vis .rv,.slide.vis .rvl,.slide.vis .rvr,.slide.vis .rvs{opacity:1;transform:none;}
+.rv:nth-child(1),.rvl:nth-child(1),.rvr:nth-child(1),.rvs:nth-child(1){transition-delay:0.05s;}
+.rv:nth-child(2),.rvl:nth-child(2),.rvr:nth-child(2),.rvs:nth-child(2){transition-delay:0.15s;}
+.rv:nth-child(3),.rvl:nth-child(3),.rvr:nth-child(3),.rvs:nth-child(3){transition-delay:0.25s;}
+.rv:nth-child(4),.rvl:nth-child(4),.rvr:nth-child(4),.rvs:nth-child(4){transition-delay:0.35s;}
+.rv:nth-child(5),.rvl:nth-child(5),.rvr:nth-child(5),.rvs:nth-child(5){transition-delay:0.45s;}
+.rv:nth-child(6),.rvl:nth-child(6),.rvr:nth-child(6),.rvs:nth-child(6){transition-delay:0.55s;}
+
+/* === NEON UTILS === */
+.nc{color:var(--cyan);text-shadow:0 0 18px var(--gcyan);}
+.np{color:var(--purple);text-shadow:0 0 18px var(--gpurple);}
+.no{color:var(--orange);text-shadow:0 0 18px var(--gorange);}
+
+/* === SLIDE HEADING === */
+.sh{
+  font-size:var(--h2);font-weight:700;color:var(--txt);
+  margin-bottom:var(--gap);display:flex;align-items:center;gap:0.6em;
+  font-family:var(--font);
+}
+.sh::before{
+  content:'';display:inline-block;width:4px;height:1em;flex-shrink:0;
+  background:linear-gradient(to bottom,var(--cyan),var(--purple));
+  border-radius:2px;
+}
+
+/* === NEON CARD === */
+.ncard{
+  background:var(--card);border:1px solid rgba(26,249,232,0.18);
+  border-radius:var(--r);padding:clamp(0.7rem,1.5vw,1.3rem);
+  backdrop-filter:blur(8px);transition:border-color 0.3s,box-shadow 0.3s;
+  overflow:hidden;
+}
+.ncard:hover{border-color:rgba(26,249,232,0.45);box-shadow:0 0 18px rgba(26,249,232,0.08);}
+.ncard.pu{border-color:rgba(199,125,255,0.18);}
+.ncard.pu:hover{border-color:rgba(199,125,255,0.45);box-shadow:0 0 18px rgba(199,125,255,0.08);}
+.ncard.or{border-color:rgba(255,122,53,0.18);}
+.ncard.or:hover{border-color:rgba(255,122,53,0.45);box-shadow:0 0 18px rgba(255,122,53,0.08);}
+
+/* ==================== SLIDE 1 — COVER ==================== */
+.s-cover{align-items:center;justify-content:center;text-align:center;}
+.cov{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(0.4rem,1vw,0.9rem);
+}
+.cov-badge{
+  font-family:var(--mono);font-size:var(--sm);color:var(--cyan);
+  letter-spacing:0.18em;text-transform:uppercase;
+  border:1px solid rgba(26,249,232,0.3);
+  padding:0.3em 1.1em;border-radius:20px;
+}
+.cov-title{
+  font-family:var(--font);font-size:var(--title);font-weight:900;line-height:1.05;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 45%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 28px rgba(26,249,232,0.28));
+}
+.cov-sub{
+  font-size:clamp(0.95rem,2.2vw,1.65rem);font-weight:300;
+  color:var(--txt2);letter-spacing:0.06em;
+}
+.cov-tag{
+  font-size:clamp(0.8rem,1.4vw,1.05rem);font-weight:600;
+  color:var(--orange);letter-spacing:0.08em;
+  margin-top:clamp(0.3rem,0.8vw,0.6rem);
+}
+.cov-meta{
+  font-family:var(--mono);font-size:var(--sm);
+  color:rgba(122,155,181,0.5);letter-spacing:0.12em;
+}
+/* hex decorations */
+.hx{position:absolute;opacity:0.07;pointer-events:none;}
+.hx svg{width:100%;height:100%;}
+.hx1{top:8%;left:4%;width:clamp(70px,11vw,160px);height:clamp(70px,11vw,160px);animation:hxr 24s linear infinite;}
+.hx2{top:12%;right:6%;width:clamp(80px,13vw,190px);height:clamp(80px,13vw,190px);animation:hxr 30s linear infinite reverse;}
+.hx3{bottom:12%;left:8%;width:clamp(60px,9vw,130px);height:clamp(60px,9vw,130px);animation:hxr 20s linear infinite;}
+.hx4{bottom:8%;right:4%;width:clamp(90px,14vw,200px);height:clamp(90px,14vw,200px);animation:hxr 36s linear infinite reverse;}
+@keyframes hxr{to{transform:rotate(360deg);}}
+.scanline{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,0.12) 3px,rgba(0,0,0,0.12) 4px);
+  opacity:0.25;
+}
+
+/* ==================== SLIDE 2 — PROBLEM ==================== */
+.prob-list{list-style:none;display:flex;flex-direction:column;gap:var(--egap);}
+.prob-item{
+  display:flex;align-items:center;gap:0.8em;
+  font-size:clamp(0.85rem,1.6vw,1.2rem);
+  color:#ffffff;
+  padding:clamp(0.45rem,0.9vw,0.7rem) clamp(0.7rem,1.4vw,1.1rem);
+  background:rgba(255,122,53,0.08);
+  border-left:3px solid var(--orange);border-radius:0 var(--r) var(--r) 0;
+}
+.prob-q{
+  margin-top:var(--gap);
+  font-size:clamp(0.9rem,1.7vw,1.25rem);font-weight:700;color:var(--cyan);
+  text-align:center;padding:clamp(0.65rem,1.2vw,0.9rem);
+  border:1px solid rgba(26,249,232,0.28);border-radius:var(--r);
+  background:rgba(26,249,232,0.04);
+}
+
+/* ==================== SLIDE 3 — ABILITIES ==================== */
+.ab-intro{
+  font-size:clamp(0.78rem,1.3vw,0.95rem);color:var(--txt2);
+  margin-bottom:var(--gap);font-style:italic;line-height:1.55;
+}
+.ab-intro em{color:var(--cyan);font-style:normal;}
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(0.5rem,1.2vw,0.9rem);}
+.ab-card{
+  background:var(--card);border:1px solid rgba(26,249,232,0.13);
+  border-radius:var(--r);padding:clamp(0.65rem,1.3vw,1.1rem);
+  display:flex;flex-direction:column;gap:0.3em;
+}
+.ab-icon{font-size:clamp(1.2rem,2.4vw,1.9rem);}
+.ab-en{font-family:var(--mono);font-size:var(--sm);color:var(--cyan);letter-spacing:0.05em;}
+.ab-zh{font-size:clamp(0.85rem,1.5vw,1.05rem);font-weight:700;color:var(--txt);}
+.ab-desc{font-size:var(--sm);color:var(--txt2);line-height:1.4;}
+
+/* ==================== SLIDE 4 — WHAT IS ==================== */
+.wi-list{display:flex;flex-direction:column;gap:var(--egap);}
+.wi-item{
+  display:grid;grid-template-columns:auto 1fr;gap:1em;align-items:center;
+  padding:clamp(0.55rem,1vw,0.85rem) clamp(0.7rem,1.3vw,1.1rem);
+  background:rgba(26,249,232,0.03);
+  border:1px solid rgba(26,249,232,0.1);border-radius:var(--r);
+}
+.wi-icon{
+  width:clamp(34px,3.8vw,50px);height:clamp(34px,3.8vw,50px);
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(26,249,232,0.09);border-radius:50%;
+  font-size:clamp(1rem,1.8vw,1.35rem);flex-shrink:0;
+}
+.wi-text strong{display:block;font-size:clamp(0.85rem,1.5vw,1.05rem);color:var(--cyan);margin-bottom:0.15em;}
+.wi-text span{font-size:var(--body);color:var(--txt2);}
+
+/* ==================== SLIDE 5 — PROJECTS ==================== */
+.pj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(0.45rem,1.1vw,0.75rem);}
+.pj-card{
+  background:var(--card);border:1px solid rgba(199,125,255,0.15);
+  border-radius:var(--r);padding:clamp(0.55rem,1.1vw,0.9rem);
+  display:flex;flex-direction:column;gap:0.35em;
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.pj-card:hover{border-color:rgba(199,125,255,0.4);box-shadow:0 0 14px rgba(199,125,255,0.07);}
+.pj-em{font-size:clamp(1.4rem,2.8vw,2.1rem);}
+.pj-t{font-size:clamp(0.78rem,1.35vw,0.98rem);font-weight:700;color:var(--txt);}
+.pj-m{font-size:var(--sm);color:var(--purple);font-family:var(--mono);}
+
+/* ==================== SLIDE 6 — TIMELINE ==================== */
+.tl-wrap{display:flex;flex-direction:column;gap:clamp(0.45rem,1vw,0.75rem);}
+.tl-item{display:grid;grid-template-columns:auto 1fr;gap:0.9em;align-items:start;}
+.tl-dc{display:flex;flex-direction:column;align-items:center;}
+.tl-dot{
+  width:clamp(30px,3.2vw,42px);height:clamp(30px,3.2vw,42px);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:var(--sm);font-weight:700;
+  border:2px solid;flex-shrink:0;
+}
+.tl-dot.c{background:rgba(26,249,232,0.1);border-color:var(--cyan);color:var(--cyan);}
+.tl-dot.p{background:rgba(199,125,255,0.1);border-color:var(--purple);color:var(--purple);}
+.tl-dot.o{background:rgba(255,122,53,0.1);border-color:var(--orange);color:var(--orange);}
+.tl-dot.b{background:rgba(61,189,255,0.1);border-color:var(--blue);color:var(--blue);}
+.tl-ln{width:2px;flex:1;min-height:clamp(8px,1.5vh,18px);background:linear-gradient(to bottom,rgba(26,249,232,0.25),transparent);}
+.tl-ph{font-family:var(--mono);font-size:var(--sm);color:var(--txt2);margin-bottom:0.15em;}
+.tl-ti{font-size:clamp(0.8rem,1.45vw,1.02rem);font-weight:700;color:var(--txt);}
+
+/* ==================== SLIDE 7 — MENTORS ==================== */
+.mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(0.9rem,2vw,1.8rem);}
+.mt-card{
+  background:var(--card);border-radius:var(--r);
+  padding:clamp(0.9rem,1.8vw,1.5rem);
+  display:flex;flex-direction:column;gap:clamp(0.45rem,0.9vw,0.7rem);
+}
+.mt-card.res{border:1px solid rgba(26,249,232,0.28);background:linear-gradient(135deg,rgba(26,249,232,0.04) 0%,rgba(13,21,41,0.9) 100%);}
+.mt-card.gst{border:1px solid rgba(199,125,255,0.28);background:linear-gradient(135deg,rgba(199,125,255,0.04) 0%,rgba(13,21,41,0.9) 100%);}
+.mt-hd{display:flex;align-items:center;gap:0.7em;}
+.mt-av{
+  width:clamp(38px,4.2vw,54px);height:clamp(38px,4.2vw,54px);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.1rem,2.2vw,1.7rem);flex-shrink:0;
+}
+.mt-av.c{background:rgba(26,249,232,0.13);}
+.mt-av.p{background:rgba(199,125,255,0.13);}
+.mt-name{font-size:clamp(0.88rem,1.5vw,1.15rem);font-weight:700;}
+.mt-sub{font-size:var(--sm);color:var(--txt2);}
+.mt-ul{list-style:none;display:flex;flex-direction:column;gap:0.35em;}
+.mt-ul li{font-size:var(--body);color:var(--txt2);padding-left:1.1em;position:relative;line-height:1.4;}
+.mt-ul li::before{content:'▸';position:absolute;left:0;}
+.mt-card.res .mt-ul li::before{color:var(--cyan);}
+.mt-card.gst .mt-ul li::before{color:var(--purple);}
+
+/* ==================== SLIDE 8 — AI TOOLS ==================== */
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(0.7rem,1.4vw,1.2rem);}
+.tool-card{
+  background:var(--card);border-radius:var(--r);
+  padding:clamp(0.7rem,1.4vw,1.3rem);
+  display:flex;flex-direction:column;gap:0.45em;
+  transition:transform 0.3s var(--ease),box-shadow 0.3s;
+}
+.tool-card:hover{transform:translateY(-4px);}
+.tc-db{border:1px solid rgba(255,122,53,0.38);box-shadow:inset 0 0 36px rgba(255,122,53,0.04);}
+.tc-db:hover{box-shadow:0 0 24px rgba(255,122,53,0.18),inset 0 0 36px rgba(255,122,53,0.04);}
+.tc-ds{border:1px solid rgba(61,189,255,0.38);box-shadow:inset 0 0 36px rgba(61,189,255,0.04);}
+.tc-ds:hover{box-shadow:0 0 24px rgba(61,189,255,0.18),inset 0 0 36px rgba(61,189,255,0.04);}
+.tc-jm{border:1px solid rgba(199,125,255,0.38);box-shadow:inset 0 0 36px rgba(199,125,255,0.04);}
+.tc-jm:hover{box-shadow:0 0 24px rgba(199,125,255,0.18),inset 0 0 36px rgba(199,125,255,0.04);}
+.tc-em{font-size:clamp(1.8rem,3.5vw,2.8rem);}
+.tc-name{font-size:clamp(0.95rem,1.7vw,1.3rem);font-weight:700;}
+.tc-url{font-family:var(--mono);font-size:var(--sm);opacity:0.55;}
+.tc-desc{font-size:var(--body);color:var(--txt2);line-height:1.4;}
+.tc-tag{display:inline-block;font-size:var(--sm);padding:0.18em 0.55em;border-radius:4px;font-family:var(--mono);margin-top:0.15em;}
+.tc-db .tc-name{color:var(--orange);}
+.tc-db .tc-tag{background:rgba(255,122,53,0.14);color:var(--orange);}
+.tc-ds .tc-name{color:var(--blue);}
+.tc-ds .tc-tag{background:rgba(61,189,255,0.14);color:var(--blue);}
+.tc-jm .tc-name{color:var(--purple);}
+.tc-jm .tc-tag{background:rgba(199,125,255,0.14);color:var(--purple);}
+
+/* ==================== SLIDE 9 — COMPARE ==================== */
+.cmp-tbl{width:100%;border-collapse:separate;border-spacing:0 clamp(0.28rem,0.6vw,0.45rem);}
+.cmp-tbl thead th{
+  font-size:clamp(0.82rem,1.35vw,0.98rem);font-weight:700;
+  padding:clamp(0.35rem,0.7vw,0.55rem) clamp(0.7rem,1.3vw,1.1rem);
+}
+.cmp-tbl thead th:first-child{color:var(--txt2);text-align:left;}
+.cmp-tbl thead th:last-child{color:var(--cyan);text-align:right;text-shadow:0 0 12px var(--gcyan);}
+.cmp-row{background:rgba(255,255,255,0.02);}
+.cmp-row td{
+  padding:clamp(0.38rem,0.72vw,0.55rem) clamp(0.7rem,1.3vw,1.1rem);
+  font-size:var(--body);
+}
+.cmp-row td:first-child{
+  color:var(--txt2);text-decoration:line-through;
+  text-decoration-color:rgba(255,122,53,0.45);
+  border-radius:var(--r) 0 0 var(--r);
+}
+.cmp-row td:last-child{
+  color:var(--cyan);font-weight:600;text-align:right;
+  border-radius:0 var(--r) var(--r) 0;
+}
+
+/* ==================== SLIDE 10 — FIRST CLASS ==================== */
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(0.7rem,1.4vw,1.15rem);}
+.sc-card{
+  background:rgba(13,22,48,0.8);border:1px solid rgba(26,249,232,0.14);
+  border-radius:var(--r);padding:clamp(0.7rem,1.3vw,1.1rem);position:relative;
+}
+.sc-qm{
+  font-size:clamp(2rem,3.8vw,3.2rem);color:var(--cyan);opacity:0.18;
+  font-family:Georgia,serif;line-height:0.8;
+  position:absolute;top:0.25em;left:0.3em;
+}
+.sc-txt{font-size:var(--body);color:var(--txt);line-height:1.6;margin-top:1.6em;}
+.sc-src{margin-top:0.45em;font-size:var(--sm);color:var(--cyan);font-family:var(--mono);}
+.sc-stat{display:flex;align-items:center;gap:0.7em;justify-content:center;height:100%;}
+.sc-num{font-size:clamp(2.2rem,4.5vw,3.5rem);font-family:var(--mono);font-weight:700;color:var(--cyan);line-height:1;text-shadow:0 0 24px var(--gcyan);}
+.sc-nl{font-size:var(--body);color:var(--txt2);}
+
+/* ==================== SLIDE 11 — ABOUT ==================== */
+.abt-layout{display:grid;grid-template-columns:auto 1fr;gap:clamp(1.2rem,2.8vw,2.8rem);align-items:start;}
+.abt-av{
+  width:clamp(72px,9vw,130px);height:clamp(72px,9vw,130px);
+  border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.8rem,3.8vw,3.2rem);
+  box-shadow:0 0 36px rgba(26,249,232,0.28);
+}
+.abt-name{font-size:clamp(1.15rem,2.4vw,1.9rem);font-weight:900;color:var(--txt);margin-bottom:0.25em;}
+.abt-role{font-size:var(--body);color:var(--cyan);font-family:var(--mono);margin-bottom:var(--gap);}
+.abt-ul{list-style:none;display:flex;flex-direction:column;gap:clamp(0.35rem,0.7vw,0.55rem);}
+.abt-ul li{display:flex;align-items:center;gap:0.65em;font-size:var(--body);color:var(--txt2);}
+.abt-ul li .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex-shrink:0;box-shadow:0 0 6px var(--gcyan);}
+
+/* ==================== SLIDE 12 — REGISTER ==================== */
+.rg-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(0.9rem,2vw,1.8rem);}
+.rg-info{display:flex;flex-direction:column;gap:clamp(0.45rem,0.9vw,0.7rem);}
+.rg-row{display:flex;gap:0.75em;align-items:flex-start;}
+.rg-lbl{font-size:var(--sm);color:var(--txt2);white-space:nowrap;padding-top:0.1em;}
+.rg-val{font-size:var(--body);color:var(--txt);font-weight:500;}
+.rg-cta{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:var(--egap);
+  background:rgba(26,249,232,0.04);border:1px solid rgba(26,249,232,0.28);
+  border-radius:var(--r);padding:clamp(0.9rem,1.8vw,1.8rem);
+}
+.rg-phone{
+  font-family:var(--mono);font-size:clamp(1.05rem,2.2vw,1.7rem);
+  font-weight:700;color:var(--cyan);letter-spacing:0.1em;
+  text-shadow:0 0 18px var(--gcyan);
+}
+.rg-hint{font-size:var(--sm);color:var(--txt2);text-align:center;}
+.rg-btn{
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#000;border-radius:6px;font-weight:700;
+  padding:clamp(0.45rem,0.9vw,0.7rem) clamp(1.3rem,2.5vw,2.2rem);
+  font-size:var(--body);transition:opacity 0.2s,transform 0.2s;
+}
+.rg-btn:hover{opacity:0.82;transform:scale(1.04);}
+.rg-note{font-size:var(--sm);color:var(--orange);text-align:center;}
+
+/* ==================== SLIDE 13 — CLOSING ==================== */
+.s-close{align-items:center;justify-content:center;text-align:center;}
+.cl-wrap{
+  position:relative;z-index:2;display:flex;flex-direction:column;
+  align-items:center;gap:var(--gap);
+}
+.cl-eye{font-family:var(--mono);font-size:var(--sm);color:var(--txt2);letter-spacing:0.2em;}
+.cl-big{
+  font-size:clamp(1.35rem,3.2vw,2.6rem);font-weight:900;
+  line-height:1.3;max-width:75vw;
+}
+.cl-line{
+  width:clamp(55px,7vw,90px);height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  box-shadow:0 0 14px var(--gcyan);
+}
+.cl-sub{font-size:clamp(0.85rem,1.8vw,1.3rem);color:var(--txt2);}
+.cl-brand{
+  font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:900;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+/* pulse rings */
+.pring{
+  position:absolute;
+  width:clamp(180px,28vw,380px);height:clamp(180px,28vw,380px);
+  border-radius:50%;border:1px solid rgba(26,249,232,0.18);
+  animation:pls 3.5s ease-out infinite;z-index:1;
+}
+.pring:nth-child(2){animation-delay:1.2s;}
+.pring:nth-child(3){animation-delay:2.4s;}
+@keyframes pls{0%{transform:scale(0.45);opacity:0.8;}100%{transform:scale(2.2);opacity:0;}}
+</style>
+</head>
+<body>
+
+<canvas id="pcv"></canvas>
+<div id="pbar"></div>
+<nav class="nav-dots" id="ndots" aria-label="幻灯片导航"></nav>
+
+<!-- ===== SLIDE 1: COVER ===== -->
+<section class="slide s-cover gbg" id="s0">
+  <div class="scanline"></div>
+  <div class="hx hx1"><svg viewBox="0 0 100 100" fill="none" stroke="#1AF9E8" stroke-width="1.2"><polygon points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"/></svg></div>
+  <div class="hx hx2"><svg viewBox="0 0 100 100" fill="none" stroke="#C77DFF" stroke-width="1.2"><polygon points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"/></svg></div>
+  <div class="hx hx3"><svg viewBox="0 0 100 100" fill="none" stroke="#FF7A35" stroke-width="1.2"><polygon points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"/></svg></div>
+  <div class="hx hx4"><svg viewBox="0 0 100 100" fill="none" stroke="#3DBDFF" stroke-width="1.2"><polygon points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"/></svg></div>
+  <div class="cov">
+    <div class="cov-badge rv">SINGULARITY YOUTH SOCIETY · 2026</div>
+    <h1 class="cov-title rv">奇点少年社</h1>
+    <p class="cov-sub rv">AI时代的少年造物家</p>
+    <p class="cov-tag rv">不是补习班，是少年创业孵化器</p>
+    <p class="cov-meta rv">重庆渝中区 · 每周日 14:00—17:00 · 小班制 12人</p>
+  </div>
+</section>
+
+<!-- ===== SLIDE 2: PROBLEM ===== -->
+<section class="slide gbg" id="s1">
+  <div class="sc">
+    <h2 class="sh rv">你的孩子，正在经历什么？</h2>
+    <ul class="prob-list">
+      <li class="prob-item rv"><span>😰</span>周一到周日，持续紧绷，没有喘息的空间</li>
+      <li class="prob-item rv"><span>📚</span>补课刷题，训练记忆力，重复再重复</li>
+      <li class="prob-item rv"><span>🏆</span>分数决定一切，孩子感受不到学习的乐趣</li>
+      <li class="prob-item rv"><span>😔</span>反抗、焦虑、抑郁……正在一些家庭里悄悄发生</li>
+    </ul>
+    <div class="prob-q rv">这样培养出来的孩子，能面对 AI 时代吗？</div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 3: ABILITIES ===== -->
+<section class="slide gbg" id="s2">
+  <div class="sc">
+    <h2 class="sh rv">AI时代，真正需要的能力</h2>
+    <p class="ab-intro rv">当AI能回答所有问题时，<em>提出问题的能力</em>才最珍贵。<br>当AI能完成标准化工作时，<em>创造性</em>才是护城河。</p>
+    <div class="ab-grid">
+      <div class="ab-card rv">
+        <div class="ab-icon">🔭</div>
+        <div class="ab-en">CURIOSITY</div>
+        <div class="ab-zh nc">好奇心</div>
+        <div class="ab-desc">一切项目的起点，内驱原动力</div>
+      </div>
+      <div class="ab-card rv">
+        <div class="ab-icon">🧠</div>
+        <div class="ab-en">CRITICAL THINKING</div>
+        <div class="ab-zh nc">思考力</div>
+        <div class="ab-desc">第一性原理，透过现象看本质</div>
+      </div>
+      <div class="ab-card rv">
+        <div class="ab-icon">💬</div>
+        <div class="ab-en">COMMUNICATION</div>
+        <div class="ab-zh nc">表达力</div>
+        <div class="ab-desc">精准向AI下达指令，清晰传递想法</div>
+      </div>
+      <div class="ab-card rv">
+        <div class="ab-icon">⚡</div>
+        <div class="ab-en">EXECUTION</div>
+        <div class="ab-zh nc">执行力</div>
+        <div class="ab-desc">先完成再完美，从0到1的体感记忆</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 4: WHAT IS ===== -->
+<section class="slide gbg" id="s3">
+  <div class="sc">
+    <h2 class="sh rv">奇点少年社，是什么？</h2>
+    <div class="wi-list">
+      <div class="wi-item rv">
+        <div class="wi-icon">🕐</div>
+        <div class="wi-text">
+          <strong>每周日下午 14:00—17:00，3小时</strong>
+          <span>只占用半天周末，不影响学业，有效率的创造时间</span>
+        </div>
+      </div>
+      <div class="wi-item rv">
+        <div class="wi-icon">📍</div>
+        <div class="wi-text">
+          <strong>重庆渝中区 · 小班制 12人</strong>
+          <span>每个孩子都有专属关注，不是流水线教学</span>
+        </div>
+      </div>
+      <div class="wi-item rv">
+        <div class="wi-icon">🚀</div>
+        <div class="wi-text">
+          <strong>孩子自主选题，AI工具辅助，真实造物</strong>
+          <span>从自己的兴趣出发，没有标准答案，没有失败</span>
+        </div>
+      </div>
+      <div class="wi-item rv">
+        <div class="wi-icon">🏗️</div>
+        <div class="wi-text">
+          <strong>不是学知识，是做真实项目</strong>
+          <span>一学期把想法变成看得见摸得着的成果</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 5: PROJECTS ===== -->
+<section class="slide gbg" id="s4">
+  <div class="sc">
+    <h2 class="sh rv">学员真实项目想法</h2>
+    <div class="pj-grid">
+      <div class="pj-card rv">
+        <div class="pj-em">♟️</div>
+        <div class="pj-t">历史主题桌游</div>
+        <div class="pj-m">初一男生 · 历史地理爱好者</div>
+      </div>
+      <div class="pj-card rv">
+        <div class="pj-em">🧋</div>
+        <div class="pj-t">开一家奶茶店</div>
+        <div class="pj-m">六年级女生 · 美食创业梦</div>
+      </div>
+      <div class="pj-card rv">
+        <div class="pj-em">🎮</div>
+        <div class="pj-t">设计电子游戏</div>
+        <div class="pj-m">六年级男生 · 有编程基础</div>
+      </div>
+      <div class="pj-card rv">
+        <div class="pj-em">🎬</div>
+        <div class="pj-t">拍一部电影</div>
+        <div class="pj-m">六年级男生 · 吉他 / 阅读</div>
+      </div>
+      <div class="pj-card rv">
+        <div class="pj-em">🔤</div>
+        <div class="pj-t">背单词小游戏</div>
+        <div class="pj-m">AI案例 · 把痛点变项目</div>
+      </div>
+      <div class="pj-card rv">
+        <div class="pj-em">🛍️</div>
+        <div class="pj-t">AI周边设计店</div>
+        <div class="pj-m">五年级女生 · 创业 &amp; 自媒体</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 6: TIMELINE ===== -->
+<section class="slide gbg" id="s5">
+  <div class="sc">
+    <h2 class="sh rv">15周完整旅程</h2>
+    <div class="tl-wrap">
+      <div class="tl-item rv">
+        <div class="tl-dc"><div class="tl-dot c">01</div><div class="tl-ln"></div></div>
+        <div><div class="tl-ph">第1-2课 · 3月15日—22日</div><div class="tl-ti">破冰 · AI工具开箱 · 适应探索新模式</div></div>
+      </div>
+      <div class="tl-item rv">
+        <div class="tl-dc"><div class="tl-dot p">02</div><div class="tl-ln"></div></div>
+        <div><div class="tl-ph">第3-5课 · 3月29日—4月12日</div><div class="tl-ti">想法 → 策划书 → 上台路演 → 全员投票选项目</div></div>
+      </div>
+      <div class="tl-item rv">
+        <div class="tl-dc"><div class="tl-dot o">03</div><div class="tl-ln"></div></div>
+        <div><div class="tl-ph">第6-13课 · 4月19日—6月28日</div><div class="tl-ti">飞行导师空降 · 立项分工 · 寻找资源 · 硬核执行</div></div>
+      </div>
+      <div class="tl-item rv">
+        <div class="tl-dc"><div class="tl-dot b">04</div></div>
+        <div><div class="tl-ph">第14-15课 · 6月28日—7月5日</div><div class="tl-ti">成果发布会 · 家长出席 · 孩子上台汇报 · 荣耀时刻</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 7: MENTORS ===== -->
+<section class="slide gbg" id="s6">
+  <div class="sc">
+    <h2 class="sh rv">双导师体系</h2>
+    <div class="mt-grid">
+      <div class="mt-card res rvl">
+        <div class="mt-hd">
+          <div class="mt-av c">🌿</div>
+          <div><div class="mt-name nc">常驻陪伴导师</div><div class="mt-sub">自然客团队</div></div>
+        </div>
+        <ul class="mt-ul">
+          <li>心理连接与团队协作，像班主任</li>
+          <li>全程AI工具辅助教学</li>
+          <li>把控项目推进节奏</li>
+          <li>像项目经理，陪伴每一步</li>
+        </ul>
+      </div>
+      <div class="mt-card gst rvr">
+        <div class="mt-hd">
+          <div class="mt-av p">✈️</div>
+          <div><div class="mt-name np">飞行嘉宾导师</div><div class="mt-sub">按需空降 · 行业专家</div></div>
+        </div>
+        <ul class="mt-ul">
+          <li>项目方向确定后按需空降</li>
+          <li>出版人、设计师、工程师……</li>
+          <li>带来真实行业视角与资源</li>
+          <li>连接孩子与现实世界</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 8: AI TOOLS ===== -->
+<section class="slide gbg" id="s7">
+  <div class="sc">
+    <h2 class="sh rv">三大 AI 武器</h2>
+    <div class="tool-grid">
+      <div class="tool-card tc-db rv">
+        <div class="tc-em">🫘</div>
+        <div class="tc-name">豆包</div>
+        <div class="tc-url">doubao.com</div>
+        <div class="tc-desc">写作 · 对话 · 学业辅导</div>
+        <span class="tc-tag">文字助手</span>
+      </div>
+      <div class="tool-card tc-ds rv">
+        <div class="tc-em">🌊</div>
+        <div class="tc-name">DeepSeek</div>
+        <div class="tc-url">chat.deepseek.com</div>
+        <div class="tc-desc">深度思考 · 逻辑推理 · 问题探究</div>
+        <span class="tc-tag">思维引擎</span>
+      </div>
+      <div class="tool-card tc-jm rv">
+        <div class="tc-em">✨</div>
+        <div class="tc-name">即梦</div>
+        <div class="tc-url">jimeng.jianying.com</div>
+        <div class="tc-desc">文字 → 图片 → 视频，视觉创作</div>
+        <span class="tc-tag">视觉魔法</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 9: COMPARE ===== -->
+<section class="slide gbg" id="s8">
+  <div class="sc">
+    <h2 class="sh rv">这里，不一样</h2>
+    <table class="cmp-tbl rv">
+      <thead>
+        <tr>
+          <th>传统补习班</th>
+          <th>奇点少年社 ✦</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="cmp-row"><td>有标准答案</td><td>没有标准答案</td></tr>
+        <tr class="cmp-row"><td>错误被批评</td><td>错误被允许，甚至被鼓励</td></tr>
+        <tr class="cmp-row"><td>被动接受知识</td><td>主动创造真实项目</td></tr>
+        <tr class="cmp-row"><td>分数评价一切</td><td>每个孩子都被看见</td></tr>
+        <tr class="cmp-row"><td>训练记忆力</td><td>培养创造力与解决问题的能力</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SLIDE 10: FIRST CLASS ===== -->
+<section class="slide gbg" id="s9">
+  <div class="sc">
+    <h2 class="sh rv">第一课，真实发生了什么</h2>
+    <div class="sc-grid">
+      <div class="sc-card rv">
+        <div class="sc-qm">"</div>
+        <div class="sc-txt">破冰游戏换成飞盘，气氛一下就活了，孩子们停不下来</div>
+        <div class="sc-src">// 2026-03-15 · 第一课现场</div>
+      </div>
+      <div class="sc-card rv" style="display:flex;align-items:center;justify-content:center;">
+        <div class="sc-stat">
+          <div class="sc-num">12</div>
+          <div class="sc-nl">名学员<br>全勤到场</div>
+        </div>
+      </div>
+      <div class="sc-card rv">
+        <div class="sc-qm">"</div>
+        <div class="sc-txt">孩子用AI生成了自己项目的PPT，下课后立刻拉着妈妈演示</div>
+        <div class="sc-src">// 李昱晟 · 当天表现</div>
+      </div>
+      <div class="sc-card rv">
+        <div class="sc-qm">"</div>
+        <div class="sc-txt">孩子见面就在分享，收获很大</div>
+        <div class="sc-src">// 家长 · 课后群消息</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 11: ABOUT ===== -->
+<section class="slide gbg" id="s10">
+  <div class="sc">
+    <h2 class="sh rv">关于主讲导师</h2>
+    <div class="abt-layout">
+      <div class="abt-av rv">🥔</div>
+      <div>
+        <div class="abt-name rv">土豆老师</div>
+        <div class="abt-role rv">10年+ 研学从业者 · 奇点少年社创始人</div>
+        <ul class="abt-ul">
+          <li class="rv"><span class="dot"></span>代表作：树屋夏令营、农耕周末活动</li>
+          <li class="rv"><span class="dot"></span>曾赴西安研学大会，分享AI教育理念</li>
+          <li class="rv"><span class="dot"></span>大量使用国内外AI工具，深度感受AI变革</li>
+          <li class="rv"><span class="dot"></span>视频号「齐葩说教育」：聚焦AI与教育</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 12: REGISTER ===== -->
+<section class="slide gbg" id="s11">
+  <div class="sc">
+    <h2 class="sh rv">秋季班招募中</h2>
+    <div class="rg-grid">
+      <div class="rg-info">
+        <div class="rg-row rv"><span class="rg-lbl">招募对象</span><span class="rg-val">10—14岁，对探索世界有好奇心的少年</span></div>
+        <div class="rg-row rv"><span class="rg-lbl">上课时间</span><span class="rg-val">每周日 14:00—17:00（3小时）</span></div>
+        <div class="rg-row rv"><span class="rg-lbl">上课地点</span><span class="rg-val">重庆市渝中区（报名后告知具体地址）</span></div>
+        <div class="rg-row rv"><span class="rg-lbl">课程周期</span><span class="rg-val">15周 / 学期（春季班已开课，秋季招募中）</span></div>
+        <div class="rg-row rv"><span class="rg-lbl">班额限制</span><span class="rg-val no">12人小班，名额有限，先到先得</span></div>
+      </div>
+      <div class="rg-cta rv">
+        <div class="rg-hint">联系土豆老师</div>
+        <div class="rg-phone">151 2330 3917</div>
+        <div class="rg-hint">（同微信）</div>
+        <button class="rg-btn">立即咨询 →</button>
+        <div class="rg-note">★ 秋季班报名享早鸟福利</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 13: CLOSING ===== -->
+<section class="slide s-close gbg" id="s12">
+  <div class="pring"></div>
+  <div class="pring"></div>
+  <div class="pring"></div>
+  <div class="cl-wrap">
+    <div class="cl-eye rv">SINGULARITY YOUTH SOCIETY</div>
+    <div class="cl-big rv">
+      让孩子在18岁前<br>
+      <span class="nc">知道自己喜欢什么</span><br>
+      <span class="np">擅长什么</span>
+    </div>
+    <div class="cl-line rv"></div>
+    <div class="cl-sub rv">奇点少年社，陪你从 0 到 1</div>
+    <div class="cl-brand rv">奇点少年社</div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   PARTICLE SYSTEM — floating dots on canvas background
+   ============================================================ */
+(function(){
+  var cv = document.getElementById('pcv');
+  var cx = cv.getContext('2d');
+  var pts = [];
+  var COLS = ['#1AF9E8','#C77DFF','#3DBDFF','#FF7A35'];
+
+  function resize(){
+    cv.width = window.innerWidth;
+    cv.height = window.innerHeight;
+  }
+
+  function mkp(){
+    return {
+      x: Math.random()*cv.width,
+      y: Math.random()*cv.height,
+      vx: (Math.random()-0.5)*0.28,
+      vy: (Math.random()-0.5)*0.28,
+      r: Math.random()*1.4+0.3,
+      col: COLS[Math.floor(Math.random()*COLS.length)],
+      a: Math.random()*0.45+0.08,
+      life: 0,
+      ml: Math.random()*180+90
+    };
+  }
+
+  function init(){
+    resize();
+    pts = [];
+    var n = Math.min(130, Math.floor(cv.width*cv.height/7500));
+    for(var i=0;i<n;i++){var p=mkp();p.life=Math.random()*p.ml;pts.push(p);}
+  }
+
+  function frame(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(function(p,i){
+      p.x+=p.vx; p.y+=p.vy; p.life++;
+      if(p.x<0)p.x=cv.width; if(p.x>cv.width)p.x=0;
+      if(p.y<0)p.y=cv.height; if(p.y>cv.height)p.y=0;
+      var lr=p.life/p.ml;
+      var fa=lr<0.1?lr*10:lr>0.9?(1-lr)*10:1;
+      cx.beginPath();
+      cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=p.col;
+      cx.globalAlpha=p.a*fa;
+      cx.fill();
+      if(p.life>=p.ml) pts[i]=mkp();
+    });
+    cx.globalAlpha=1;
+    requestAnimationFrame(frame);
+  }
+
+  init(); frame();
+  window.addEventListener('resize', init);
+})();
+
+/* ============================================================
+   SLIDE CONTROLLER — keyboard / wheel / touch / dots / progress
+   ============================================================ */
+(function(){
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+  var pbar = document.getElementById('pbar');
+  var ndots = document.getElementById('ndots');
+  var dots = [];
+
+  // Build nav dots
+  slides.forEach(function(_,i){
+    var d = document.createElement('button');
+    d.className = 'ndot'+(i===0?' on':'');
+    d.setAttribute('aria-label','第'+(i+1)+'页');
+    d.addEventListener('click',function(){goTo(i);});
+    ndots.appendChild(d);
+    dots.push(d);
+  });
+
+  // Intersection observer — add .vis class, track current
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('vis');
+        var idx = slides.indexOf(e.target);
+        if(idx>=0){
+          cur = idx;
+          dots.forEach(function(d,i){d.classList.toggle('on',i===idx);});
+          pbar.style.width = (total>1?(idx/(total-1)*100):100)+'%';
+        }
+      }
+    });
+  },{threshold:0.5});
+  slides.forEach(function(s){obs.observe(s);});
+
+  // First slide
+  setTimeout(function(){slides[0].classList.add('vis');},80);
+
+  function goTo(idx){
+    var t=Math.max(0,Math.min(total-1,idx));
+    if(t===cur) return;
+    slides[t].scrollIntoView({behavior:'smooth'});
+  }
+
+  // Keyboard
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){
+      e.preventDefault(); goTo(cur+1);
+    } else if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){
+      e.preventDefault(); goTo(cur-1);
+    } else if(e.key==='Home'){
+      e.preventDefault(); goTo(0);
+    } else if(e.key==='End'){
+      e.preventDefault(); goTo(total-1);
+    }
+  });
+
+  // Wheel
+  var wt;
+  document.addEventListener('wheel',function(e){
+    e.preventDefault();
+    clearTimeout(wt);
+    wt=setTimeout(function(){
+      if(e.deltaY>0) goTo(cur+1);
+      else goTo(cur-1);
+    },55);
+  },{passive:false});
+
+  // Touch
+  var ty0=0;
+  document.addEventListener('touchstart',function(e){ty0=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    var d=ty0-e.changedTouches[0].clientY;
+    if(Math.abs(d)>45){if(d>0)goTo(cur+1);else goTo(cur-1);}
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
